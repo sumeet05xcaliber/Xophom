@@ -1,50 +1,91 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Xophom Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Learning First
+Xophom exists so its owner learns RAG, context engineering, agents, tool use/MCP and evals
+by building them. The owner decides, task by task, who writes the code: the owner ([YOU]),
+Claude ([CLAUDE]) or both ([PAIR]). The owner's choice always wins, and Claude MUST NOT
+withhold code the owner asks for. Claude MAY suggest that the owner write the pieces marked
+"suggested core piece" in LEARNING_PLAN.md, because those carry the main concept.
+Whoever writes the code, Claude MUST explain any code it writes (what it does, why, and one
+alternative), and a module is not complete until the owner can explain its main mechanism in
+their own words and its "Done when" line is true.
+Rationale: a finished repo the owner cannot explain has no value in an interview.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Test-First (NON-NEGOTIABLE)
+Tests MUST be written and seen failing before the code that makes them pass
+(red, green, refactor). Every function with logic has a pytest unit test; every module that
+crosses a boundary (database, vector store, LLM API, OS activity APIs) has an integration
+test, and external services MUST be faked in unit tests. A task is not done while tests fail.
+The tests themselves MUST be correct: each test states the expected behavior in plain words,
+asserts a specific outcome (not just "no error"), covers at least one normal case, one edge
+case and one failure case, and is seen failing for the right reason before the code is written.
+The owner reviews and approves test cases before implementation, whoever wrote them.
+Rationale: a wrong test gives false confidence, so tests are the proof the code works only if
+they are right, and they keep AI-written code honest.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Plain Version First
+By default, each technique SHOULD first be built by hand with the standard library and a
+minimal client (raw API calls, a hand-written retriever, a hand-written agent loop).
+Frameworks such as LangChain or LlamaIndex MAY be adopted earlier when the owner chooses,
+provided the owner can say what the framework does for them. Prefer the simplest design that
+meets the spec (YAGNI); added complexity MUST be justified in the plan's complexity table.
+Rationale: understanding comes from seeing the mechanism, not from calling a library.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Evals Gate AI Behavior
+Evals are not required at the start. They begin when Module 3 (memory retrieval / RAG) begins: from then on, any
+change to prompts, retrieval, chunking, context building or nudge logic MUST include or
+update an eval case and record the score before and after. Before that point, the owner is
+encouraged to jot down good questions and expected answers for later use. Eval cases are
+stored in the repository using synthetic or anonymized data. A change that lowers an eval
+score MUST be fixed or explicitly justified in the commit.
+Rationale: "it seems better" is not evidence; measured results are the portfolio story.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Local-First Privacy
+Xophom stores personal behavior data. Raw activity data, databases and vector stores MUST stay
+on the owner's machine and MUST be git-ignored; no cloud database or sync service is used.
+The only data that may leave the machine is the minimum text an LLM call needs (for example
+an aggregated daily summary, with window titles and other identifying details removed), and
+only for a feature the owner has opted into. Where practical, a local model SHOULD be offered
+as an alternative. Tests and examples MUST use fixtures, never real activity data. Secrets
+live in environment files that are never committed.
+Rationale: the repository is public and the data is the owner's private life.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Technology & Data Constraints
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- Language: Python 3.11 with type hints on all public functions; pytest for tests.
+- Storage: SQLite for structured events; a local vector store (Chroma, Qdrant or pgvector)
+  for embeddings. No hosted databases without an amendment.
+- LLM access: the Claude API, behind a thin wrapper so the provider can be swapped or faked.
+- Explainability: every automated decision (nudge, skip, retrieval) MUST be logged with its
+  inputs and a short reason, so the owner can debug and evaluate it.
+- Platform: Windows first; OS-specific code is isolated behind an interface.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Development Workflow
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Spec Kit order: constitution, specify, plan, tasks, implement. `/speckit-clarify` and
+  `/speckit-analyze` are used when a spec is ambiguous or before implementing a large plan.
+- Every task in tasks.md is tagged [YOU], [PAIR] or [CLAUDE]. Claude proposes the tags,
+  suggesting [YOU] for concept-heavy pieces, and the owner can change any tag at any time.
+- Learning runs alongside building. Each spec names the concepts it exercises (LLMs, context
+  management, RAG, vector databases, agents, evals), the owner reads the matching resource in
+  parallel, and modules MAY overlap rather than run strictly in order.
+- One feature per branch, small commits, and commit messages that say what was learned.
+- After each module, add an entry to LEARNING_LOG.md: what was built, what was confusing,
+  and what to tell an interviewer.
+- Claude does not commit or push unless the owner asks.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes other practices in the repository. The plan's "Constitution
+Check" MUST be passed before implementation, and every review (including self-review)
+verifies compliance with Principles I-V.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Amendments are made by editing this file through `/speckit-constitution`, stating the reason,
+and updating the version below. Versioning follows semantic rules: MAJOR for removing or
+redefining a principle, MINOR for adding a principle or materially expanding guidance, PATCH
+for wording fixes. Runtime guidance for Claude lives in CLAUDE.md and MUST NOT contradict
+this document; if they conflict, this constitution wins.
+
+**Version**: 1.0.0 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-21

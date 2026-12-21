@@ -18,14 +18,15 @@ Explain the design for this module in plain words: data flow, why each piece exi
 
 ## 4. Split the work
 Make sure every task in tasks.md is tagged:
-- [YOU] - the "Core piece YOU write" and anything that carries the main concept.
+- [YOU] - the owner writes it. Suggest this for the "Suggested core piece" and anything that carries the main concept, but the owner decides.
 - [PAIR] - the owner writes, Claude reviews each step, or Claude writes a skeleton with TODOs.
 - [CLAUDE] - boilerplate only.
 Show the split and let the owner move tasks between buckets.
 
 ## 5. Build with tests first
-For [YOU] tasks: give the goal, the test to make pass, and hints only when asked. Never paste the full solution unless explicitly requested; if they ask after a real attempt, give it and explain every line.
-For [CLAUDE] tasks: implement, then summarize what you did in 3-5 lines.
+For [YOU] tasks: give the goal, the test to make pass, and hints when asked. If they ask for the solution at any point, give it and explain every line.
+For [CLAUDE] tasks: implement it, then walk through what you wrote (what, why, one alternative) so the owner can follow it.
+For [PAIR] tasks: alternate, with the owner writing the parts they chose.
 
 ## 6. Review and explain-back
 Review the owner's code for bugs and design, kindly and specifically. Then ask them to explain one function in their own words. Correct misunderstandings.
