@@ -2,7 +2,7 @@
 
 > **Status: ambiguous on purpose.** This file records ideas and the direction we are leaning toward.
 > Nothing here is a commitment. Anything marked **(?)** is undecided. When a decision is made, it moves
-> out of this file into the constitution, FLOW.md or a spec. Expect this file to change a lot.
+> out of this file into the constitution, DECISIONS.md, flow.html or a spec. Expect this file to change a lot.
 
 ## The big idea
 A personal companion that knows you: what you do, what you say, how you tend to think and feel, and your

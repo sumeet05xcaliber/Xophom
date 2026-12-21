@@ -55,8 +55,9 @@ Rationale: the repository is public and the data is the owner's private life.
 ## Technology & Data Constraints
 
 - Language: Python 3.11 with type hints on all public functions; pytest for tests.
-- Storage: SQLite for structured events; a local vector store (Chroma, Qdrant or pgvector)
-  for embeddings. No hosted databases without an amendment.
+- Storage: SQLite for structured data (source of truth) and Chroma as the local vector store
+  for embeddings, as recorded in DECISIONS.md (D1). Other vector stores may be compared in
+  Module 3. No hosted databases without an amendment.
 - LLM access: the Claude API, behind a thin wrapper so the provider can be swapped or faked.
 - Explainability: every automated decision (nudge, skip, retrieval) MUST be logged with its
   inputs and a short reason, so the owner can debug and evaluate it.
@@ -88,4 +89,4 @@ redefining a principle, MINOR for adding a principle or materially expanding gui
 for wording fixes. Runtime guidance for Claude lives in CLAUDE.md and MUST NOT contradict
 this document; if they conflict, this constitution wins.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-21
+**Version**: 1.0.1 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-21

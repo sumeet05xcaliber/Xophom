@@ -15,5 +15,5 @@ Roadmap: see LEARNING_PLAN.md. Workflow: GitHub Spec Kit (`/speckit-*`) plus `/l
 ## Engineering rules
 - Python 3.11, type hints, pytest.
 - Personal data stays local. Nothing is sent to an external service unless the owner opts in for that feature. Never put real usage data in prompts for tests; use fixtures.
-- Any change to retrieval, prompts or nudge logic needs an eval case, from Module 3 onward (see Module 6 in LEARNING_PLAN.md).
+- Any change to retrieval, prompts or nudge logic needs an eval case, from Module 3 onward (see Module 7 in LEARNING_PLAN.md).
 - Keep each commit small and explain what it teaches in the message body.

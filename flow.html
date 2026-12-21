@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xophom - How it works</title>
+<style>
+  :root {
+    --bg: #f7f6f2; --card: #ffffff; --ink: #1f2430; --muted: #5d6573; --line: #dcd9d0;
+    --blue: #2f6fed; --blue-bg: #e8f0ff;
+    --green: #17805a; --green-bg: #e3f5ec;
+    --amber: #a85d00; --amber-bg: #fff1dc;
+    --violet: #6a47d1; --violet-bg: #efe9ff;
+    --rose: #b83252; --rose-bg: #fde8ee; --on: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171d; --card: #1d2129; --ink: #e8eaf0; --muted: #9aa3b2; --line: #343a46;
+      --blue: #7aa5ff; --blue-bg: #1c2740;
+      --green: #4fd1a0; --green-bg: #15302a;
+      --amber: #f5b25c; --amber-bg: #3a2c15;
+      --violet: #b49bff; --violet-bg: #2a2342;
+      --rose: #ff8aa6; --rose-bg: #3d1f2a; --on: #10131a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { margin: 0 0 4px; font-size: 30px; letter-spacing: -0.5px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .draft { display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: 99px;
+           background: var(--amber-bg); color: var(--amber); margin-left: 8px; vertical-align: middle; }
+  .oneline { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--blue);
+             border-radius: 10px; padding: 14px 18px; margin: 0 0 24px; }
+  nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+  nav button { font: inherit; padding: 8px 16px; border-radius: 99px; border: 1px solid var(--line);
+               background: var(--card); color: var(--ink); cursor: pointer; }
+  nav button[aria-selected="true"] { background: var(--blue); color: var(--on); border-color: var(--blue); }
+  section.tab:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+  nav button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  section.tab { display: none; }
+  section.tab.on { display: block; }
+  h2 { font-size: 20px; margin: 28px 0 4px; }
+  h2:first-child { margin-top: 0; }
+  .lane-note { color: var(--muted); margin: 0 0 12px; }
+
+  .flow { display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch; }
+  .step { position: relative; flex: 1 1 200px; max-width: 235px; background: var(--card);
+          border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 12px;
+          border-top: 4px solid var(--c, var(--blue)); }
+  .num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+         background: var(--c, var(--blue)); color: var(--on); font-weight: 700; font-size: 14px; margin-right: 6px; }
+  .step h3 { margin: 0 0 6px; font-size: 16px; display: flex; align-items: center; }
+  .step p { margin: 0; font-size: 14px; color: var(--muted); }
+  .step .eg { margin-top: 8px; font-size: 13px; background: var(--bg); border-radius: 8px;
+              padding: 6px 9px; color: var(--ink); }
+  .tag { display: inline-block; margin-top: 8px; font-size: 12px; padding: 1px 9px; border-radius: 99px;
+         background: var(--bg); border: 1px solid var(--line); color: var(--muted); }
+  .c-blue { --c: var(--blue); } .c-green { --c: var(--green); } .c-amber { --c: var(--amber); }
+  .c-violet { --c: var(--violet); } .c-rose { --c: var(--rose); }
+  @media (max-width: 640px) {
+    .step { max-width: none; }
+  }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+  @media (max-width: 700px) { .split { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
+           border-top: 4px solid var(--c); }
+  .panel h3 { margin: 0 0 2px; }
+  .panel .role { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+  .panel ul { margin: 0; padding-left: 18px; }
+  .panel li { margin: 4px 0; font-size: 14px; }
+  .q { font-style: italic; }
+  .callout { margin-top: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+             padding: 14px 18px; }
+  .callout strong { color: var(--violet); }
+  .rule { margin-top: 14px; background: var(--blue-bg); border-radius: 10px; padding: 12px 16px; font-size: 15px; }
+
+  .stairs { display: flex; flex-direction: column; gap: 10px; }
+  .mod { display: grid; grid-template-columns: 54px 1fr; gap: 14px; background: var(--card);
+         border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; align-items: start; }
+  .mod .n { font-size: 24px; font-weight: 800; color: var(--c, var(--blue)); }
+  .mod h3 { margin: 0; font-size: 16px; }
+  .mod p { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+  .mod .learn { font-size: 13px; margin-top: 6px; }
+  .later { margin-top: 14px; border: 2px dashed var(--line); border-radius: 12px; padding: 12px 16px;
+           color: var(--muted); font-size: 14px; }
+  footer { margin-top: 36px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Xophom <span class="draft">draft - see VISION.md for undecided ideas</span></h1>
+  <p class="sub">A personal companion that remembers what you tell it and speaks up when it matters.</p>
+
+  <p class="oneline"><strong>In one line:</strong> you talk &rarr; it writes notes in two places &rarr; something wakes it up
+    &rarr; it looks through the notes &rarr; picks the useful ones &rarr; the AI decides what to say &rarr;
+    it logs the result &rarr; we check whether it did well.</p>
+
+  <nav role="tablist" aria-label="Views">
+    <button role="tab" id="t-how" aria-controls="how" aria-selected="true" tabindex="0" data-tab="how">1. How it works</button>
+    <button role="tab" id="t-notes" aria-controls="notes" aria-selected="false" tabindex="-1" data-tab="notes">2. The two notebooks</button>
+    <button role="tab" id="t-build" aria-controls="build" aria-selected="false" tabindex="-1" data-tab="build">3. How we build each part</button>
+    <button role="tab" id="t-order" aria-controls="order" aria-selected="false" tabindex="-1" data-tab="order">4. Order of modules</button>
+  </nav>
+
+  <!-- TAB 1 -->
+  <section class="tab on" id="how" role="tabpanel" aria-labelledby="t-how" tabindex="0">
+    <h2>Part A: You talk to it (any time)</h2>
+    <p class="lane-note">Example: on Monday you say "I want to apply to Google next week, but I'm tired today."</p>
+    <div class="flow">
+      <div class="step c-blue">
+        <h3><span class="num">1</span>You chat</h3>
+        <p>You type a message. At first in a terminal, later on your phone or by voice.</p>
+        <span class="tag">Module 1</span>
+      </div>
+      <div class="step c-amber">
+        <h3><span class="num">2</span>AI writes notes</h3>
+        <p>It reads what you said and pulls out the important parts.</p>
+        <div class="eg">Commitment: apply to Google, due next week<br>Feeling: tired today</div>
+        <span class="tag">Module 2</span>
+      </div>
+      <div class="step c-green">
+        <h3><span class="num">3</span>Saved in two places</h3>
+        <p>Exact facts go in <b>SQLite</b>. The meaning of your words goes in <b>Chroma</b>. See tab 2.</p>
+        <span class="tag">Modules 2 and 3</span>
+      </div>
+    </div>
+
+    <h2>Part B: It decides to speak (a few days later)</h2>
+    <p class="lane-note">Example: it is Friday, the Google application is still not done, and you say "I don't feel like doing anything."</p>
+    <div class="flow">
+      <div class="step c-rose">
+        <h3><span class="num">4</span>Something wakes it</h3>
+        <p>A timer, a deadline getting close, or you saying something. This is the "trigger".</p>
+        <span class="tag">Module 6</span>
+      </div>
+      <div class="step c-green">
+        <h3><span class="num">5</span>Looks in the notes</h3>
+        <p>Asks SQLite "what is due soon?" and Chroma "what did I say that is related to this?"</p>
+        <span class="tag">Module 3</span>
+      </div>
+      <div class="step c-violet">
+        <h3><span class="num">6</span>Packs a briefcase</h3>
+        <p>It cannot carry the whole notebook, so it picks the useful parts: goals, open commitments, a few related memories, recent messages. This is "context management".</p>
+        <span class="tag">Module 4</span>
+      </div>
+      <div class="step c-amber">
+        <h3><span class="num">7</span>The AI thinks</h3>
+        <p>It reads the briefcase. It can also use tools while thinking, like "search another memory".</p>
+        <span class="tag">Modules 5 and 6</span>
+      </div>
+      <div class="step c-blue">
+        <h3><span class="num">8</span>It decides</h3>
+        <p>One of four choices:</p>
+        <div class="eg">Nudge &middot; Suggest something fun &middot; Ask a question &middot; Stay quiet</div>
+        <span class="tag">Module 6</span>
+      </div>
+      <div class="step c-green">
+        <h3><span class="num">9</span>Logs it</h3>
+        <p>Saves what it did and why. You tap "helpful" or "annoying".</p>
+        <span class="tag">Module 6</span>
+      </div>
+      <div class="step c-rose">
+        <h3><span class="num">10</span>Evals check it</h3>
+        <p>A separate checker reads the logs and scores whether Xophom is any good, so we can improve it.</p>
+        <span class="tag">Module 7</span>
+      </div>
+    </div>
+
+    <div class="callout"><strong>The MCP doorway (Module 5):</strong> your notes are also exposed through a small
+      "doorway" called an MCP server. Xophom's own AI uses it in steps 5 and 7, and so can Claude Code or Claude Desktop,
+      so you can ask your notebook questions from there too.</div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section class="tab" id="notes" role="tabpanel" aria-labelledby="t-notes" tabindex="0">
+    <h2>Why two notebooks?</h2>
+    <p class="lane-note">Each one answers a different kind of question. Both use the same id for each memory.</p>
+    <div class="split">
+      <div class="panel" style="--c: var(--green)">
+        <h3>SQLite - the facts notebook</h3>
+        <p class="role">Neat tables. Exact answers. This is the source of truth.</p>
+        <ul>
+          <li class="q">"Which commitments are open and due this week?"</li>
+          <li class="q">"Mark 'apply to Google' as done."</li>
+          <li class="q">"How many nudges did I ignore this week?"</li>
+        </ul>
+      </div>
+      <div class="panel" style="--c: var(--violet)">
+        <h3>Chroma - the memory notebook</h3>
+        <p class="role">Your words filed by meaning. Fuzzy answers.</p>
+        <ul>
+          <li class="q">"I don't feel like doing anything. What did I say I wanted to do?"</li>
+          <li class="q">"Why was last Tuesday a bad day?"</li>
+          <li class="q">"What helps me when I'm tired?"</li>
+        </ul>
+      </div>
+    </div>
+    <div class="rule"><b>Rule of thumb:</b> if it has fields and must be exact, use SQLite. If it is text and you want it by
+      meaning, use Chroma.</div>
+    <div class="callout"><strong>Honest cost:</strong> two stores can disagree if one write fails. So we write to SQLite first,
+      then Chroma, mark the row "not indexed" if Chroma fails, and keep a rebuild command that recreates Chroma from SQLite.
+      More in DECISIONS.md (D1).</div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section class="tab" id="build" role="tabpanel" aria-labelledby="t-build" tabindex="0">
+    <h2>The loop we repeat for every module</h2>
+    <p class="lane-note">You decide per task who writes the code: you, Claude, or both. If Claude writes it, it explains it.</p>
+    <div class="flow">
+      <div class="step c-blue"><h3><span class="num">1</span>Read</h3><p>A short resource on the topic, while we build.</p></div>
+      <div class="step c-amber"><h3><span class="num">2</span>Spec</h3><p><code>/speckit-specify</code>: what we build and why. No code yet.</p></div>
+      <div class="step c-violet"><h3><span class="num">3</span>Plan</h3><p><code>/speckit-plan</code>: how we build it, checked against the constitution.</p></div>
+      <div class="step c-green"><h3><span class="num">4</span>Tasks</h3><p><code>/speckit-tasks</code>: small steps, each tagged YOU, PAIR or CLAUDE.</p></div>
+      <div class="step c-rose"><h3><span class="num">5</span>Tests first</h3><p>Write the test cases. You approve them. Run them and watch them fail.</p></div>
+      <div class="step c-blue"><h3><span class="num">6</span>Build</h3><p>Write the code until the tests pass.</p></div>
+      <div class="step c-amber"><h3><span class="num">7</span>Explain back</h3><p>You explain the main idea in your own words.</p></div>
+      <div class="step c-violet"><h3><span class="num">8</span>Evals</h3><p>From Module 3: add an eval case and record the score before and after.</p></div>
+      <div class="step c-green"><h3><span class="num">9</span>Log and commit</h3><p>Note what you learned in LEARNING_LOG.md. Commit. Push when you say so.</p></div>
+    </div>
+    <div class="rule">Always-on rules live in <b>.specify/memory/constitution.md</b>: tests first, correct tests, your data stays local,
+      evals from Module 3, and you choose who writes the code.</div>
+  </section>
+
+  <!-- TAB 4 -->
+  <section class="tab" id="order" role="tabpanel" aria-labelledby="t-order" tabindex="0">
+    <h2>Modules, in order</h2>
+    <p class="lane-note">Each one needs the one before it. You can read for the next while building the current one.</p>
+    <div class="stairs">
+      <div class="mod" style="--c: var(--blue)"><div class="n">1</div><div><h3>Chat + raw LLM call</h3><p>A terminal chat that calls Claude directly.</p><div class="learn">Learn: how LLMs work, tokens, context window, temperature</div></div></div>
+      <div class="mod" style="--c: var(--amber)"><div class="n">2</div><div><h3>Memory: writing</h3><p>The AI extracts commitments, ideas and feelings from chat. Commitments are saved in SQLite.</p><div class="learn">Learn: tool use / structured output</div></div></div>
+      <div class="mod" style="--c: var(--green)"><div class="n">3</div><div><h3>Memory: reading (RAG)</h3><p>Embeddings, the Chroma vector DB, and a fake 30-day dataset. Retrieve by meaning. Evals start here.</p><div class="learn">Learn: embeddings, vector databases, RAG</div></div></div>
+      <div class="mod" style="--c: var(--violet)"><div class="n">4</div><div><h3>Context management</h3><p>Choose what goes into the AI's briefcase within a size budget. Summarize old history.</p><div class="learn">Learn: context engineering</div></div></div>
+      <div class="mod" style="--c: var(--blue)"><div class="n">5</div><div><h3>MCP</h3><p>Expose the memory tools as a server. Connect Claude Code. Write a client for the agent.</p><div class="learn">Learn: Model Context Protocol</div></div></div>
+      <div class="mod" style="--c: var(--rose)"><div class="n">6</div><div><h3>The agent</h3><p>Decides when to speak: nudge, suggest, ask, or stay quiet. Logs every decision.</p><div class="learn">Learn: agents and workflows</div></div></div>
+      <div class="mod" style="--c: var(--amber)"><div class="n">7</div><div><h3>Evals</h3><p>Score retrieval and suggestions. Use the scores to improve modules 3, 4 and 6.</p><div class="learn">Learn: evaluating LLM apps</div></div></div>
+    </div>
+    <div class="later"><b>Later (order not decided):</b> PC activity Watcher &middot; more MCP servers &middot; routines and your profile &middot;
+      phone chat &middot; voice &middot; where it runs (PC, server or phone) &middot; stronger privacy.</div>
+  </section>
+
+  <footer>Source of truth for the plan: LEARNING_PLAN.md. Decisions made so far: DECISIONS.md. Undecided ideas: VISION.md.</footer>
+</div>
+
+<script>
+  const tabs = [...document.querySelectorAll('nav button')];
+  function show(b) {
+    tabs.forEach(x => { x.setAttribute('aria-selected', String(x === b)); x.tabIndex = x === b ? 0 : -1; });
+    document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('on', s.id === b.dataset.tab));
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => show(b));
+    b.addEventListener('keydown', e => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      let n = d ? tabs[(i + d + tabs.length) % tabs.length] : e.key === 'Home' ? tabs[0] : e.key === 'End' ? tabs[tabs.length - 1] : null;
+      if (n) { e.preventDefault(); n.focus(); show(n); }
+    });
+  });
+</script>
+</body>
+</html>
