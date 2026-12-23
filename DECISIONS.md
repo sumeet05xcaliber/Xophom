@@ -60,3 +60,36 @@ Date: 2026-12-21. Status: decided.
 
 ### Related
 Constitution: Technology & Data Constraints. LEARNING_PLAN.md: Modules 2 and 3.
+
+---
+
+## D2. Start on a free-tier LLM, switch to Claude after about a month
+Date: 2026-12-21. Status: decided (Gemini first, Groq second).
+
+### Decision
+- Build the first modules against a **free-tier LLM API**, using the providers below.
+- Provider chosen on 2026-12-22 after checking official pages: **Google Gemini first** (free chat, tool calling,
+  JSON output and free embeddings under one key), **Groq second** (chat only, for a comparison). Cloudflare
+  Workers AI is the privacy-friendlier backup (its docs say it does not train on customer content). OpenRouter
+  (50 requests a day on free models), Cerebras (30-day $5 trial, card required) and Mistral (no free API) were ruled out.
+- Settings live in `.env` (git-ignored); `.env.example` lists the names. Model names go there, not in code,
+  because the providers rename and retire models often.
+- Real free-tier limits are only visible in each provider's dashboard after sign-up; record them here once seen.
+- After roughly one month, evaluate and **switch to a small Claude model** with a monthly spending cap.
+- The LLM sits behind a thin wrapper (constitution: Technology & Data Constraints), so the switch is a
+  change in one place.
+
+### Rules while on a free tier
+- Free tiers may use prompts for training, so send **only fake or non-private data** (the fake 30-day dataset,
+  invented chats). Do not send real personal chats or summaries until we move to Claude.
+- Unit tests use fake LLM responses and cost nothing.
+- Expect weaker tool use and structured output from free models. If that blocks learning in Modules 2 or 6,
+  use a small Claude model for just those parts.
+
+### Alternatives considered
+- Claude from day one with a spending cap (a few dollars a month): better quality, costs money.
+- Local chat model: private and free, but too heavy for most laptops and weaker.
+
+### Revisit when
+- About one month in, or sooner if free-tier limits or quality block progress.
+- Record at that point which provider was used, its limits, and the quality difference, as a portfolio comparison.
