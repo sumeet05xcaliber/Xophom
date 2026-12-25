@@ -75,6 +75,12 @@ Date: 2026-12-21. Status: decided (Gemini first, Groq second).
 - Settings live in `.env` (git-ignored); `.env.example` lists the names. Model names go there, not in code,
   because the providers rename and retire models often.
 - Real free-tier limits are only visible in each provider's dashboard after sign-up; record them here once seen.
+- Gemini limits seen in the AI Studio dashboard on 2026-12-25: `gemini-helium` and `gemini-4-hydrogen` allow
+  **5 requests/min, 250K input tokens/min, 20 requests/day**. Both support tool calling and JSON output.
+  `gemini-4-neon` and `gemini-4-carbon` are not on the free tier. Flash and Flash-Lite limits are not published
+  and were not checked yet. Chat model for Module 1: **`gemini-helium`**.
+- Noted for Module 6: the "Gemini Decision" models answer yes/no, choice or score questions with probabilities
+  and cannot chat. They might suit the "should Xophom speak now?" decision.
 - After roughly one month, evaluate and **switch to a small Claude model** with a monthly spending cap.
 - The LLM sits behind a thin wrapper (constitution: Technology & Data Constraints), so the switch is a
   change in one place.
