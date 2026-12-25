@@ -1,0 +1,9 @@
+Metadata-Version: 2.4
+Name: xophom
+Version: 0.1.0
+Summary: Xophom: a personal AI companion, built step by step to learn LLMs, memory, RAG, MCP and agents.
+Requires-Python: >=3.11
+Requires-Dist: google-genai
+Requires-Dist: python-dotenv
+Provides-Extra: dev
+Requires-Dist: pytest; extra == "dev"

@@ -8,13 +8,13 @@ version = "0.1.0"
 description = "Xophom: a personal AI companion, built step by step to learn LLMs, memory, RAG, MCP and agents."
 requires-python = ">=3.11"
 dependencies = [
-    "google-genai",      # Google's official Gemini SDK (version pinned in T002)
-    "python-dotenv",     # reads settings from the .env file
+    "google-genai>=3.12,<4",   # Google's official Gemini SDK (checked against 3.12.0 in T002)
+    "python-dotenv>=1.2,<2",   # reads settings from the .env file
 ]
 
 [project.optional-dependencies]
 dev = [
-    "pytest",            # runs our tests
+    "pytest>=9,<10",           # runs our tests
 ]
 
 [tool.setuptools.packages.find]

@@ -32,7 +32,7 @@ owner before the code is written.
 **Purpose**: an installable, empty package with a working test runner, and the SDK facts checked.
 
 - [x] T001 [CLAUDE] Create `pyproject.toml` (package `xophom`, Python 3.11, runtime deps `google-genai` and `python-dotenv`, dev extra `pytest`; pytest config with `testpaths = ["tests"]`, a `live` marker and `addopts = "-m 'not live'"`), plus empty packages `src/xophom/__init__.py`, `src/xophom/llm/__init__.py`, `src/xophom/chat/__init__.py` and folders `tests/unit/`, `tests/contract/`, `tests/integration/`
-- [ ] T002 [PAIR] Create `.venv` with Python 3.11, run `pip install -e ".[dev]"`, run `pytest` (expect "no tests ran"), then check the four "Verify at setup" items from research.md against the installed `google-genai` version with a throwaway script outside the repo, and record the findings in `specs/001-terminal-chat/research.md`
+- [x] T002 [PAIR] Create `.venv` with Python 3.11, run `pip install -e ".[dev]"`, run `pytest` (expect "no tests ran"), then check the four "Verify at setup" items from research.md against the installed `google-genai` version with a throwaway script outside the repo, and record the findings in `specs/001-terminal-chat/research.md`
 
 **Checkpoint**: `pytest` runs; SDK field names and error classes are confirmed.
 
@@ -42,8 +42,8 @@ owner before the code is written.
 
 **Purpose**: the shared types, errors, provider interface, fake provider and settings.
 
-- [ ] T003 [P] [CLAUDE] Write failing tests in `tests/unit/test_types.py` for data-model.md `Message.role` (only `"user"`/`"assistant"`), `Message.text` (non-empty), `Message` being immutable, `Usage.input_tokens` and `Usage.output_tokens` (None allowed, negative rejected) and `Reply.text`, `Reply.usage`, `Reply.model`
-- [ ] T004 [CLAUDE] Implement `Message`, `Usage`, `Reply` as frozen dataclasses with validation in `src/xophom/llm/types.py` until T003 passes
+- [x] T003 [P] [CLAUDE] Write failing tests in `tests/unit/test_types.py` for data-model.md `Message.role` (only `"user"`/`"assistant"`), `Message.text` (non-empty), `Message` being immutable, `Usage.input_tokens` and `Usage.output_tokens` (None allowed, negative rejected) and `Reply.text`, `Reply.usage`, `Reply.model`
+- [ ] T004 [YOU] Implement `Message`, `Usage`, `Reply` as frozen dataclasses with validation in `src/xophom/llm/types.py` until T003 passes
 - [ ] T005 [P] [CLAUDE] Write failing tests in `tests/unit/test_errors.py`: every error in contracts/llm-provider.md is an `LLMError`, `ModelNotFoundError.model` and `RateLimitError.limit` (`"per_minute"`, `"per_day"` or None) are kept, and `str(error)` gives the safe message
 - [ ] T006 [CLAUDE] Implement `LLMError`, `AuthError`, `ModelNotFoundError`, `RateLimitError`, `ProviderNetworkError`, `ProviderError` in `src/xophom/llm/errors.py` until T005 passes
 - [ ] T007 [CLAUDE] Define the `LLMProvider` protocol (`chat`, `list_models`) exactly as in contracts/llm-provider.md in `src/xophom/llm/provider.py` (no logic yet)
@@ -236,9 +236,9 @@ call), then T014/T018, then T015/T019, then T020.
 
 | Owner | Tasks | Count |
 |---|---|---|
-| [YOU] | T012, T016, T020, T021, T023, T025, T030, T031, T033, T035, T040, T043, T044 | 13 |
+| [YOU] | T004, T012, T016, T020, T021, T023, T025, T030, T031, T033, T035, T040, T043, T044 | 14 |
 | [PAIR] | T002, T013, T014, T017, T018, T026, T028, T032, T034, T036, T037, T038, T039, T045 | 14 |
-| [CLAUDE] | T001, T003-T011, T015, T019, T022, T024, T027, T029, T041, T042 | 18 |
+| [CLAUDE] | T001, T003, T005-T011, T015, T019, T022, T024, T027, T029, T041, T042 | 17 |
 
 ## Notes
 

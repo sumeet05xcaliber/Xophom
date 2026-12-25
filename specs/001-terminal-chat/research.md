@@ -56,7 +56,7 @@ code depends on them (see "Verify at setup" at the end).
   | Model ID unknown | HTTP 404 (`NOT_FOUND`) | `ModelNotFoundError` |
   | Bad or missing key | HTTP 400/401/403 mentioning the key | `AuthError` |
   | Prompt too long / bad request | other HTTP 400 | `ProviderError` |
-  | No connection, DNS, timeout | network exception from the HTTP layer | `ProviderNetworkError` |
+  | No connection, DNS, timeout | `httpx2.TransportError` (see Results below) | `ProviderNetworkError` |
   | Anything else from the provider | other SDK error | `ProviderError` |
 
 - **Which limit was hit**: a 429 response may name the quota (for example text containing "PerDay" or
@@ -127,3 +127,23 @@ Check on the owner's machine with the installed SDK version before writing code 
 3. The network exception raised when offline.
 4. The shape of `client.models.list()` items (name format, whether supported actions are listed).
 Record any differences here and adjust the mapping table.
+
+### Results (T002, 2026-12-25, checked offline by reading the installed code)
+
+Installed: Python 3.11.5, `google-genai` 3.12.0, `python-dotenv` 1.2.4, `pytest` 9.2.0.
+
+1. **Token fields: confirmed.** `response.usage_metadata.prompt_token_count` (input) and
+   `candidates_token_count` (output). Also present: `thoughts_token_count` (thinking tokens, billed as output)
+   and `total_token_count`. `response.text` exists. `GenerateContentConfig` has `temperature` and
+   `system_instruction`.
+2. **Errors: confirmed.** `google.genai.errors.APIError` with subclasses `ClientError` (4xx) and
+   `ServerError` (5xx). The HTTP status is `error.code` (int); `error.status` holds the text status such as
+   `RESOURCE_EXHAUSTED`, and `error.message` and `error.details` hold the rest.
+3. **Network errors: changed.** The SDK uses **`httpx2`** (a fork of httpx), not `httpx`. Network failures
+   raise `httpx2.TransportError` subclasses (`ConnectError`, `ConnectTimeout`, `ReadTimeout`). R5 maps
+   `httpx2.TransportError` to `ProviderNetworkError`.
+4. **Model list: confirmed.** `client.models.list()` returns a pager of `types.Model`; useful fields are
+   `name` (with the `models/` prefix), `display_name` and `supported_actions` (filter on
+   `"generateContent"`).
+5. **Retries: none by default.** The SDK can retry 408/429/5xx up to 5 times, but only when retry options are
+   passed; with none it makes exactly one attempt. We pass none, so one message is one request.
