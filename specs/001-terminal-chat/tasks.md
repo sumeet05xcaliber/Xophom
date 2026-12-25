@@ -31,7 +31,7 @@ owner before the code is written.
 
 **Purpose**: an installable, empty package with a working test runner, and the SDK facts checked.
 
-- [ ] T001 [CLAUDE] Create `pyproject.toml` (package `xophom`, Python 3.11, runtime deps `google-genai` and `python-dotenv`, dev extra `pytest`; pytest config with `testpaths = ["tests"]`, a `live` marker and `addopts = "-m 'not live'"`), plus empty packages `src/xophom/__init__.py`, `src/xophom/llm/__init__.py`, `src/xophom/chat/__init__.py` and folders `tests/unit/`, `tests/contract/`, `tests/integration/`
+- [x] T001 [CLAUDE] Create `pyproject.toml` (package `xophom`, Python 3.11, runtime deps `google-genai` and `python-dotenv`, dev extra `pytest`; pytest config with `testpaths = ["tests"]`, a `live` marker and `addopts = "-m 'not live'"`), plus empty packages `src/xophom/__init__.py`, `src/xophom/llm/__init__.py`, `src/xophom/chat/__init__.py` and folders `tests/unit/`, `tests/contract/`, `tests/integration/`
 - [ ] T002 [PAIR] Create `.venv` with Python 3.11, run `pip install -e ".[dev]"`, run `pytest` (expect "no tests ran"), then check the four "Verify at setup" items from research.md against the installed `google-genai` version with a throwaway script outside the repo, and record the findings in `specs/001-terminal-chat/research.md`
 
 **Checkpoint**: `pytest` runs; SDK field names and error classes are confirmed.

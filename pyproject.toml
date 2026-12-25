@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xophom"
+version = "0.1.0"
+description = "Xophom: a personal AI companion, built step by step to learn LLMs, memory, RAG, MCP and agents."
+requires-python = ">=3.11"
+dependencies = [
+    "google-genai",      # Google's official Gemini SDK (version pinned in T002)
+    "python-dotenv",     # reads settings from the .env file
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",            # runs our tests
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = ["-m", "not live"]
+markers = [
+    "live: calls the real LLM API (uses your free-tier requests); run with: pytest -m live",
+]
