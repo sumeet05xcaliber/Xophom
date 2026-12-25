@@ -43,9 +43,9 @@ owner before the code is written.
 **Purpose**: the shared types, errors, provider interface, fake provider and settings.
 
 - [x] T003 [P] [CLAUDE] Write failing tests in `tests/unit/test_types.py` for data-model.md `Message.role` (only `"user"`/`"assistant"`), `Message.text` (non-empty), `Message` being immutable, `Usage.input_tokens` and `Usage.output_tokens` (None allowed, negative rejected) and `Reply.text`, `Reply.usage`, `Reply.model`
-- [ ] T004 [YOU] Implement `Message`, `Usage`, `Reply` as frozen dataclasses with validation in `src/xophom/llm/types.py` until T003 passes
-- [ ] T005 [P] [CLAUDE] Write failing tests in `tests/unit/test_errors.py`: every error in contracts/llm-provider.md is an `LLMError`, `ModelNotFoundError.model` and `RateLimitError.limit` (`"per_minute"`, `"per_day"` or None) are kept, and `str(error)` gives the safe message
-- [ ] T006 [CLAUDE] Implement `LLMError`, `AuthError`, `ModelNotFoundError`, `RateLimitError`, `ProviderNetworkError`, `ProviderError` in `src/xophom/llm/errors.py` until T005 passes
+- [x] T004 [YOU] Implement `Message`, `Usage`, `Reply` as frozen dataclasses with validation in `src/xophom/llm/types.py` until T003 passes
+- [x] T005 [P] [CLAUDE] Write failing tests in `tests/unit/test_errors.py`: every error in contracts/llm-provider.md is an `LLMError`, `ModelNotFoundError.model` and `RateLimitError.limit` (`"per_minute"`, `"per_day"` or None) are kept, and `str(error)` gives the safe message
+- [x] T006 [CLAUDE] Implement `LLMError`, `AuthError`, `ModelNotFoundError`, `RateLimitError`, `ProviderNetworkError`, `ProviderError` in `src/xophom/llm/errors.py` until T005 passes
 - [ ] T007 [CLAUDE] Define the `LLMProvider` protocol (`chat`, `list_models`) exactly as in contracts/llm-provider.md in `src/xophom/llm/provider.py` (no logic yet)
 - [ ] T008 [P] [CLAUDE] Write failing contract tests in `tests/contract/test_provider_contract.py`, parametrized over two differently-configured fakes (SC-006): `chat` returns a `Reply` with non-empty text, does not modify the list passed in, records each request; `list_models` returns a sorted list of strings; a fake configured with an error raises it
 - [ ] T009 [CLAUDE] Implement `FakeProvider` (scripted replies and usage, `calls` list recording `messages`/`temperature`/`system_prompt`, optional error to raise, fixed model list) in `src/xophom/llm/fake.py` until T008 passes
