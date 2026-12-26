@@ -7,7 +7,9 @@ without the real API (FR-013).
 
 from typing import Protocol, runtime_checkable
 
+from xophom.llm.gemini import GeminiProvider
 from xophom.llm.types import Message, Reply
+from xophom.settings import Settings
 
 
 @runtime_checkable
@@ -30,3 +32,10 @@ class LLMProvider(Protocol):
     def list_models(self) -> list[str]:
         """Return the model IDs this key can use, sorted, exactly as written in settings."""
         ...
+
+
+def build_provider(settings: Settings) -> LLMProvider:
+    """Create the provider named in settings (LLM_PROVIDER)."""
+    if settings.provider == "gemini":
+        return GeminiProvider(api_key=settings.api_key, model=settings.model)
+    raise ValueError(f"Unknown provider: {settings.provider}")

@@ -25,7 +25,8 @@ code depends on them (see "Verify at setup" at the end).
   - `contents` is the whole history as a list of items with `role` `"user"` or `"model"` and the text.
   - `config` carries `temperature` and a short `system_instruction`.
   - The reply text is `response.text`; token counts are in `response.usage_metadata`
-    (`prompt_token_count` = input, `candidates_token_count` = output).
+    (`prompt_token_count` = input, `candidates_token_count` = output). Thinking tokens
+    (`thoughts_token_count`) are billed as output, so they are added to the output count.
 - **Rationale**: This is the stateless API. Sending the full `contents` every turn is exactly the lesson of
   User Story 1.
 - **Alternatives considered**: the SDK's `client.chats.create(...)` helper, which keeps history for you.
