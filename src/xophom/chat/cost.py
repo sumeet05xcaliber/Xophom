@@ -3,6 +3,10 @@
 from dataclasses import dataclass
 from decimal import Decimal
 
+from xophom.llm.types import Usage
+
+ONE_MILLION = Decimal(1_000_000)
+
 
 @dataclass(frozen=True)
 class Prices:
@@ -16,3 +20,14 @@ class Prices:
             raise ValueError("input_per_mtok must not be negative")
         if self.output_per_mtok < 0:
             raise ValueError("output_per_mtok must not be negative")
+
+
+def estimate_cost(usage: Usage, prices: Prices) -> Decimal | None:
+
+    if usage.input_tokens is None or usage.output_tokens is None:
+        return None
+
+    input_cost = usage.input_tokens * prices.input_per_mtok / ONE_MILLION
+    output_cost = usage.output_tokens * prices.output_per_mtok / ONE_MILLION
+
+    return input_cost + output_cost

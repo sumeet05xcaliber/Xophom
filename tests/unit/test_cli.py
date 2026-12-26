@@ -4,9 +4,13 @@ The loop gets its input and output as functions, so tests feed it a script of ty
 everything it prints. No real terminal, no network. Token lines (T022) and error messages (T027) come later.
 """
 
+from decimal import Decimal
+
+from xophom.chat.cost import Prices
 from xophom.chat.session import ChatSession
 from xophom.cli import main, run_loop
 from xophom.llm.fake import FakeProvider
+from xophom.llm.types import Usage
 
 
 class Terminal:
@@ -35,10 +39,10 @@ class Terminal:
         return "\n".join(self.printed)
 
 
-def run(terminal, fake=None):
+def run(terminal, fake=None, prices=None):
     fake = fake or FakeProvider(replies=["Hi Sam!", "Your name is Sam."])
     session = ChatSession(provider=fake)
-    code = run_loop(session, input_fn=terminal.input, output_fn=terminal.print)
+    code = run_loop(session, input_fn=terminal.input, output_fn=terminal.print, prices=prices or Prices())
     return code, fake, session
 
 
@@ -155,3 +159,53 @@ def test_main_prints_a_banner_with_provider_and_model_then_runs():
     assert "gemini-4-hydrogen" in terminal.printed[0]
     assert "/help" in terminal.screen
     assert "test-key-not-real" not in terminal.screen
+
+
+# ---------- token and cost line (T022) ----------
+
+
+def test_token_line_follows_each_reply():
+    """Normal case: tokens in, tokens out and cost are shown right under the reply."""
+    terminal = Terminal("Hello")
+    fake = FakeProvider(replies=["Hi!"], usage=Usage(input_tokens=120, output_tokens=40))
+    prices = Prices(input_per_mtok=Decimal("1"), output_per_mtok=Decimal("5"))
+
+    run(terminal, fake=fake, prices=prices)
+
+    reply_at = terminal.printed.index("xophom> Hi!")
+    assert terminal.printed[reply_at + 1] == "        [tokens in: 120 | out: 40 | cost: $0.000320]"
+
+
+def test_free_tier_shows_zero_cost():
+    terminal = Terminal("Hello")
+    run(terminal, fake=FakeProvider(usage=Usage(input_tokens=12, output_tokens=5)))
+    assert "        [tokens in: 12 | out: 5 | cost: $0.000000]" in terminal.printed
+
+
+def test_unknown_counts_show_question_marks():
+    """Edge case: if Gemini did not report tokens, show ? instead of inventing numbers."""
+    terminal = Terminal("Hello")
+    run(terminal, fake=FakeProvider(usage=Usage()))
+    assert "        [tokens in: ? | out: ? | cost: ?]" in terminal.printed
+
+
+def test_commands_print_no_token_line():
+    """Commands do not call the model, so there is nothing to count."""
+    terminal = Terminal("/help")
+    run(terminal)
+    assert not any("tokens in" in text for text in terminal.printed)
+
+
+def test_main_uses_prices_from_settings():
+    terminal = Terminal("Hello", "/quit")
+    main(
+        environ={
+            "GEMINI_API_KEY": "test-key-not-real",
+            "PRICE_INPUT_PER_MTOK": "1",
+            "PRICE_OUTPUT_PER_MTOK": "5",
+        },
+        input_fn=terminal.input,
+        output_fn=terminal.print,
+        make_provider=lambda settings: FakeProvider(usage=Usage(input_tokens=120, output_tokens=40)),
+    )
+    assert any("cost: $0.000320" in text for text in terminal.printed)

@@ -91,14 +91,14 @@ numbers.
 
 ### Tests for User Story 2
 
-- [ ] T021 [P] [US2] [CLAUDE] Write failing tests in `tests/unit/test_cost.py` for `estimate_cost(usage, prices)` using data-model.md `Prices.input_per_mtok`, `Prices.output_per_mtok`, `Usage.input_tokens`, `Usage.output_tokens`: 120 in / 40 out at $1 and $5 per million gives exactly `Decimal("0.00032")`; zero prices give 0; either count None gives None; 0 tokens give 0
-- [ ] T022 [P] [US2] [CLAUDE] Add failing tests to `tests/unit/test_cli.py`: the line `[tokens in: 120 | out: 40 | cost: $0.000320]` follows the reply; unknown counts show `?` for the count and the cost
+- [x] T021 [P] [US2] [CLAUDE] Write failing tests in `tests/unit/test_cost.py` for `estimate_cost(usage, prices)` using data-model.md `Prices.input_per_mtok`, `Prices.output_per_mtok`, `Usage.input_tokens`, `Usage.output_tokens`: 120 in / 40 out at $1 and $5 per million gives exactly `Decimal("0.00032")`; zero prices give 0; either count None gives None; 0 tokens give 0
+- [x] T022 [P] [US2] [CLAUDE] Add failing tests to `tests/unit/test_cli.py`: the line `[tokens in: 120 | out: 40 | cost: $0.000320]` follows the reply; unknown counts show `?` for the count and the cost
 
 ### Implementation for User Story 2
 
-- [ ] T023 [US2] [YOU] Implement `estimate_cost()` with `Decimal` in `src/xophom/chat/cost.py` until T021 passes
-- [ ] T024 [US2] [CLAUDE] Print the token and cost line after each reply in `src/xophom/cli.py` (using `Settings.prices`) until T022 passes
-- [ ] T025 [US2] [YOU] Manual check: quickstart.md step 2, watch input tokens grow over 5 messages; note the numbers for LEARNING_LOG.md
+- [x] T023 [US2] [YOU] Implement `estimate_cost()` with `Decimal` in `src/xophom/chat/cost.py` until T021 passes
+- [x] T024 [US2] [CLAUDE] Print the token and cost line after each reply in `src/xophom/cli.py` (using `Settings.prices`) until T022 passes
+- [x] T025 [US2] [YOU] Manual check: quickstart.md step 2, watch input tokens grow over 5 messages; note the numbers for LEARNING_LOG.md
 
 **Checkpoint**: every reply shows tokens and cost.
 
