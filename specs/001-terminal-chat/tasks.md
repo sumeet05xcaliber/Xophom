@@ -68,15 +68,15 @@ first message and first reply, in order.
 - [x] T012 [P] [US1] [CLAUDE] Write failing tests in `tests/unit/test_session.py` for data-model.md `ChatSession.history`, `ChatSession.provider` and `ChatSession.system_prompt`: first `send` passes exactly `[user msg]`; second `send` passes the 3 earlier-plus-new messages in order; history has 4 messages after two sends; `reset()` empties history and the next request holds only the new message; the system prompt is passed on every call; a provider error leaves history unchanged; an empty reply raises `EmptyReplyError` and leaves history unchanged
 - [x] T013 [P] [US1] [CLAUDE] Write failing tests in `tests/unit/test_gemini_provider.py` with a stand-in SDK client object (no network): `"assistant"` is sent as role `"model"`, `"user"` stays `"user"`; temperature None is not sent and 0.7 is; the system prompt is passed as `system_instruction`; reply text, input and output tokens and model ID are mapped into `Reply`/`Usage`; missing usage gives None counts
 - [x] T014 [P] [US1] [CLAUDE] Write failing tests in `tests/unit/test_commands.py`: a line starting with `/` is a command and anything else is a message; `/help` lists every command; `/reset` clears the session and says "cleared"; `/quit` signals exit and says "bye"; `/foo` says "unknown command" and mentions `/help`
-- [ ] T015 [P] [US1] [CLAUDE] Write failing tests in `tests/unit/test_cli.py` driving `run_loop` with a list of input lines and a captured output list, using `FakeProvider`: a message prints `xophom> ` and the reply; an empty or whitespace line sends nothing; `/quit` ends with exit code 0; `EOFError` and `KeyboardInterrupt` from the input function end cleanly
+- [x] T015 [P] [US1] [CLAUDE] Write failing tests in `tests/unit/test_cli.py` driving `run_loop` with a list of input lines and a captured output list, using `FakeProvider`: a message prints `xophom> ` and the reply; an empty or whitespace line sends nothing; `/quit` ends with exit code 0; `EOFError` and `KeyboardInterrupt` from the input function end cleanly
 
 ### Implementation for User Story 1
 
 - [x] T016 [US1] [YOU] Implement `ChatSession.__init__`, `send()`, `reset()` and `EmptyReplyError` in `src/xophom/chat/session.py` following the `send` steps in data-model.md, until T012 passes (suggested core piece)
 - [x] T017 [US1] [PAIR] Implement `GeminiProvider.chat()` (raw `generate_content` with the full history, role mapping, usage mapping; error mapping comes in US5) in `src/xophom/llm/gemini.py` and `build_provider(settings)` in `src/xophom/llm/provider.py`, until T013 passes
 - [x] T018 [US1] [YOU] Implement line parsing and `/help`, `/reset`, `/quit` and unknown-command handling in `src/xophom/chat/commands.py` until T014 passes
-- [ ] T019 [US1] [CLAUDE] Implement `run_loop(session, input_fn, output_fn)` and `main()` in `src/xophom/cli.py` and `src/xophom/__main__.py` (start-up banner with provider and model), until T015 passes
-- [ ] T020 [US1] [YOU] Manual check with real Gemini: quickstart.md steps 1 and 3 (history remembered, then forgotten after `/reset`); note the result for LEARNING_LOG.md
+- [x] T019 [US1] [CLAUDE] Implement `run_loop(session, input_fn, output_fn)` and `main()` in `src/xophom/cli.py` and `src/xophom/__main__.py` (start-up banner with provider and model), until T015 passes
+- [x] T020 [US1] [YOU] Manual check with real Gemini: quickstart.md steps 1 and 3 (history remembered, then forgotten after `/reset`); note the result for LEARNING_LOG.md
 
 **Checkpoint**: MVP works. A real chat remembers within a session and forgets on `/reset` and exit.
 
