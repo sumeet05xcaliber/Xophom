@@ -146,5 +146,8 @@ Installed: Python 3.11.5, `google-genai` 3.12.0, `python-dotenv` 1.2.4, `pytest`
 4. **Model list: confirmed.** `client.models.list()` returns a pager of `types.Model`; useful fields are
    `name` (with the `models/` prefix), `display_name` and `supported_actions` (filter on
    `"generateContent"`).
+6. **Timeout (added in T028).** `HttpOptions(timeout=...)` is in milliseconds; with none, a stuck request
+   waits forever. GeminiProvider sets 60 seconds and reports a timeout as `ProviderNetworkError`
+   ("took too long").
 5. **Retries: none by default.** The SDK can retry 408/429/5xx up to 5 times, but only when retry options are
    passed; with none it makes exactly one attempt. We pass none, so one message is one request.

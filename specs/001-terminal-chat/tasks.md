@@ -113,14 +113,14 @@ and that history is unchanged.
 
 ### Tests for User Story 5
 
-- [ ] T026 [P] [US5] [PAIR] Add failing tests to `tests/unit/test_gemini_provider.py`: the stand-in client raising the SDK's 429 error gives `RateLimitError` with `limit` `"per_day"` when the message mentions PerDay, `"per_minute"` for PerMinute, else None; 404 gives `ModelNotFoundError` with the model ID; 400/401/403 about the key give `AuthError`; another 400 gives `ProviderError`; a network exception gives `ProviderNetworkError`; no error message contains the API key
-- [ ] T027 [P] [US5] [CLAUDE] Add failing tests to `tests/unit/test_cli.py` for every row of the error table in contracts/cli-commands.md (message contents, loop keeps running, history length unchanged), and for start-up: `main()` with no `GEMINI_API_KEY` prints a message naming it, returns exit code 1, and prints no traceback
+- [x] T026 [P] [US5] [CLAUDE] Add failing tests to `tests/unit/test_gemini_provider.py`: the stand-in client raising the SDK's 429 error gives `RateLimitError` with `limit` `"per_day"` when the message mentions PerDay, `"per_minute"` for PerMinute, else None; 404 gives `ModelNotFoundError` with the model ID; 400/401/403 about the key give `AuthError`; another 400 gives `ProviderError`; a network exception gives `ProviderNetworkError`; no error message contains the API key
+- [x] T027 [P] [US5] [CLAUDE] Add failing tests to `tests/unit/test_cli.py` for every row of the error table in contracts/cli-commands.md (message contents, loop keeps running, history length unchanged), and for start-up: `main()` with no `GEMINI_API_KEY` prints a message naming it, returns exit code 1, and prints no traceback
 
 ### Implementation for User Story 5
 
-- [ ] T028 [US5] [PAIR] Implement error translation in `src/xophom/llm/gemini.py` (research.md R5) until T026 passes
-- [ ] T029 [US5] [CLAUDE] Catch `LLMError` and `EmptyReplyError` in `run_loop` and `SettingsError` in `main()` in `src/xophom/cli.py`, with the messages from contracts/cli-commands.md, until T027 passes
-- [ ] T030 [US5] [YOU] Manual check: quickstart.md steps 7, 8 and 9 (wrong model, Wi-Fi off, missing key)
+- [x] T028 [US5] [CLAUDE] Implement error translation in `src/xophom/llm/gemini.py` (research.md R5) until T026 passes
+- [x] T029 [US5] [CLAUDE] Catch `LLMError` and `EmptyReplyError` in `run_loop` and `SettingsError` in `main()` in `src/xophom/cli.py`, with the messages from contracts/cli-commands.md, until T027 passes
+- [x] T030 [US5] [CLAUDE] Manual check: quickstart.md steps 7, 8 and 9 (wrong model, Wi-Fi off, missing key)
 
 **Checkpoint**: no stack traces; every error case is handled.
 

@@ -8,10 +8,17 @@ from collections.abc import Callable, Mapping
 
 from xophom.chat.commands import is_command, run_command
 from xophom.chat.cost import Prices, estimate_cost
-from xophom.chat.session import ChatSession
+from xophom.chat.session import ChatSession, EmptyReplyError
+from xophom.llm.errors import (
+    AuthError,
+    LLMError,
+    ModelNotFoundError,
+    ProviderNetworkError,
+    RateLimitError,
+)
 from xophom.llm.provider import LLMProvider, build_provider
 from xophom.llm.types import Usage
-from xophom.settings import Settings, load_settings
+from xophom.settings import Settings, SettingsError, load_settings
 
 InputFn = Callable[[str], str]
 OutputFn = Callable[[str], None]
@@ -42,7 +49,11 @@ def run_loop(
                     return 0
                 continue
 
-            reply = session.send(line)
+            try:
+                reply = session.send(line)
+            except (LLMError, EmptyReplyError) as error:
+                output_fn(explain_error(error))  # history is unchanged, so just try again
+                continue
             output_fn(REPLY_PREFIX + reply.text)
             output_fn(INDENT + format_usage(reply.usage, prices))
     except (EOFError, KeyboardInterrupt):
@@ -58,7 +69,11 @@ def main(
     make_provider: Callable[[Settings], LLMProvider] = build_provider,
 ) -> int:
     """Start Xophom: load settings, build the provider, show a banner, run the loop."""
-    settings = load_settings(environ)
+    try:
+        settings = load_settings(environ)
+    except SettingsError as error:
+        output_fn(f"Settings problem: {error}")
+        return 1
     session = ChatSession(provider=make_provider(settings))
     output_fn(f"Xophom chat · provider: {settings.provider} · model: {settings.model}")
     output_fn("Type a message, or /help for commands.")
@@ -72,3 +87,22 @@ def format_usage(usage: Usage, prices: Prices) -> str:
     cost = estimate_cost(usage, prices)
     cost_text = "?" if cost is None else f"${cost:.6f}"
     return f"[tokens in: {tokens_in} | out: {tokens_out} | cost: {cost_text}]"
+
+
+def explain_error(error: Exception) -> str:
+    """A short message saying what went wrong and what to do next (contracts/cli-commands.md)."""
+    if isinstance(error, AuthError):
+        return f"Key problem: {error} Check GEMINI_API_KEY in your .env file."
+    if isinstance(error, ModelNotFoundError):
+        return f"Model '{error.model}' was not found. Type /models to see the IDs you can use."
+    if isinstance(error, RateLimitError):
+        if error.limit == "per_day":
+            return "You reached today's daily limit for this model. Wait until it resets, or switch model."
+        if error.limit == "per_minute":
+            return "You reached the per-minute limit. Wait a minute, then send again."
+        return "You reached a rate limit. Wait a little, then send again."
+    if isinstance(error, ProviderNetworkError):
+        return f"Network problem: {error} Check your connection and try again."
+    if isinstance(error, EmptyReplyError):
+        return "The model sent an empty reply. Try asking again."
+    return f"Provider error: {error}"

@@ -6,9 +6,18 @@ everything it prints. No real terminal, no network. Token lines (T022) and error
 
 from decimal import Decimal
 
+import pytest
+
 from xophom.chat.cost import Prices
 from xophom.chat.session import ChatSession
 from xophom.cli import main, run_loop
+from xophom.llm.errors import (
+    AuthError,
+    ModelNotFoundError,
+    ProviderError,
+    ProviderNetworkError,
+    RateLimitError,
+)
 from xophom.llm.fake import FakeProvider
 from xophom.llm.types import Usage
 
@@ -209,3 +218,90 @@ def test_main_uses_prices_from_settings():
         make_provider=lambda settings: FakeProvider(usage=Usage(input_tokens=120, output_tokens=40)),
     )
     assert any("cost: $0.000320" in text for text in terminal.printed)
+
+
+# ---------- friendly errors instead of crashes (T027) ----------
+
+
+@pytest.mark.parametrize(
+    ("error", "must_contain"),
+    [
+        (AuthError("The API key was rejected."), ["key", "GEMINI_API_KEY"]),
+        (ModelNotFoundError(model="no-such-model"), ["no-such-model", "/models"]),
+        (RateLimitError(limit="per_day"), ["daily limit", "wait"]),
+        (RateLimitError(limit="per_minute"), ["per-minute limit", "wait"]),
+        (RateLimitError(), ["rate limit", "wait"]),
+        (ProviderNetworkError("Could not connect."), ["network", "try again"]),
+        (ProviderError("The model is overloaded."), ["provider error", "The model is overloaded."]),
+    ],
+)
+def test_each_error_gets_a_clear_message(error, must_contain):
+    terminal = Terminal("Hello")
+    run(terminal, fake=FakeProvider(error=error))
+    for words in must_contain:
+        assert words.lower() in terminal.screen.lower()
+
+
+def test_empty_reply_gets_a_clear_message():
+    terminal = Terminal("Hello")
+    run(terminal, fake=FakeProvider(replies=[""]))
+    assert "empty reply" in terminal.screen.lower()
+
+
+def test_chat_keeps_running_after_an_error():
+    """The next line is still read and answered after a failure."""
+    fake = FakeProvider(replies=["Hi!"])
+    terminal = Terminal("first", "second")
+    session = ChatSession(provider=fake)
+    fake._error = RateLimitError(limit="per_minute")
+
+    def type_then_recover(prompt=""):
+        line = terminal.input(prompt)
+        if line == "second":
+            fake._error = None  # the limit has passed
+        return line
+
+    code = run_loop(session, input_fn=type_then_recover, output_fn=terminal.print)
+
+    assert code == 0
+    assert "xophom> Hi!" in terminal.printed
+    assert len(session.history) == 2  # only the successful exchange
+
+
+def test_no_token_line_after_an_error():
+    terminal = Terminal("Hello")
+    run(terminal, fake=FakeProvider(error=ProviderError("x")))
+    assert not any("tokens in" in text for text in terminal.printed)
+
+
+def test_error_output_has_no_stack_trace():
+    terminal = Terminal("Hello")
+    run(terminal, fake=FakeProvider(error=ProviderNetworkError("offline")))
+    assert "Traceback" not in terminal.screen
+
+
+# ---------- start-up errors ----------
+
+
+def test_missing_key_at_start_is_explained_and_exits_with_1():
+    terminal = Terminal("/quit")
+    code = main(
+        environ={}, input_fn=terminal.input, output_fn=terminal.print, make_provider=lambda s: FakeProvider()
+    )
+    assert code == 1
+    assert "GEMINI_API_KEY" in terminal.screen
+    assert "missing" in terminal.screen.lower()
+    assert "Traceback" not in terminal.screen
+    assert terminal.prompts == []  # the chat never started
+
+
+def test_bad_price_at_start_is_explained_and_exits_with_1():
+    terminal = Terminal("/quit")
+    code = main(
+        environ={"GEMINI_API_KEY": "test-key-not-real", "PRICE_INPUT_PER_MTOK": "abc"},
+        input_fn=terminal.input,
+        output_fn=terminal.print,
+        make_provider=lambda s: FakeProvider(),
+    )
+    assert code == 1
+    assert "PRICE_INPUT_PER_MTOK" in terminal.screen
