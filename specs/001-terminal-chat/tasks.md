@@ -19,7 +19,7 @@ owner before the code is written.
 
 - **[P]**: can run in parallel (different files, no dependency on unfinished tasks)
 - **[Story]**: which user story the task belongs to (US1 to US5)
-- **[Owner]**: who writes it. **[YOU]** = Claude shows the code in chat in small pieces and explains every
+- **[Owner]**: who writes it. Claude writes all test files (owner's choice, 2026-12-26). **[YOU]** = Claude shows the code in chat in small pieces and explains every
   line and Python concept; the owner types it into the file, runs the tests, and Claude reviews it. **[CLAUDE]** = Claude
   writes and walks through it (what, why, one alternative). **[PAIR]** = written together. These are
   suggestions; the owner can change any tag at any time.
@@ -65,14 +65,14 @@ first message and first reply, in order.
 
 ### Tests for User Story 1 (write first, see them fail)
 
-- [ ] T012 [P] [US1] [YOU] Write failing tests in `tests/unit/test_session.py` for data-model.md `ChatSession.history`, `ChatSession.provider` and `ChatSession.system_prompt`: first `send` passes exactly `[user msg]`; second `send` passes the 3 earlier-plus-new messages in order; history has 4 messages after two sends; `reset()` empties history and the next request holds only the new message; the system prompt is passed on every call; a provider error leaves history unchanged; an empty reply raises `EmptyReplyError` and leaves history unchanged
+- [x] T012 [P] [US1] [CLAUDE] Write failing tests in `tests/unit/test_session.py` for data-model.md `ChatSession.history`, `ChatSession.provider` and `ChatSession.system_prompt`: first `send` passes exactly `[user msg]`; second `send` passes the 3 earlier-plus-new messages in order; history has 4 messages after two sends; `reset()` empties history and the next request holds only the new message; the system prompt is passed on every call; a provider error leaves history unchanged; an empty reply raises `EmptyReplyError` and leaves history unchanged
 - [ ] T013 [P] [US1] [PAIR] Write failing tests in `tests/unit/test_gemini_provider.py` with a stand-in SDK client object (no network): `"assistant"` is sent as role `"model"`, `"user"` stays `"user"`; temperature None is not sent and 0.7 is; the system prompt is passed as `system_instruction`; reply text, input and output tokens and model ID are mapped into `Reply`/`Usage`; missing usage gives None counts
 - [ ] T014 [P] [US1] [PAIR] Write failing tests in `tests/unit/test_commands.py`: a line starting with `/` is a command and anything else is a message; `/help` lists every command; `/reset` clears the session and says "cleared"; `/quit` signals exit and says "bye"; `/foo` says "unknown command" and mentions `/help`
 - [ ] T015 [P] [US1] [CLAUDE] Write failing tests in `tests/unit/test_cli.py` driving `run_loop` with a list of input lines and a captured output list, using `FakeProvider`: a message prints `xophom> ` and the reply; an empty or whitespace line sends nothing; `/quit` ends with exit code 0; `EOFError` and `KeyboardInterrupt` from the input function end cleanly
 
 ### Implementation for User Story 1
 
-- [ ] T016 [US1] [YOU] Implement `ChatSession.__init__`, `send()`, `reset()` and `EmptyReplyError` in `src/xophom/chat/session.py` following the `send` steps in data-model.md, until T012 passes (suggested core piece)
+- [x] T016 [US1] [YOU] Implement `ChatSession.__init__`, `send()`, `reset()` and `EmptyReplyError` in `src/xophom/chat/session.py` following the `send` steps in data-model.md, until T012 passes (suggested core piece)
 - [ ] T017 [US1] [PAIR] Implement `GeminiProvider.chat()` (raw `generate_content` with the full history, role mapping, usage mapping; error mapping comes in US5) in `src/xophom/llm/gemini.py` and `build_provider(settings)` in `src/xophom/llm/provider.py`, until T013 passes
 - [ ] T018 [US1] [PAIR] Implement line parsing and `/help`, `/reset`, `/quit` and unknown-command handling in `src/xophom/chat/commands.py` until T014 passes
 - [ ] T019 [US1] [CLAUDE] Implement `run_loop(session, input_fn, output_fn)` and `main()` in `src/xophom/cli.py` and `src/xophom/__main__.py` (start-up banner with provider and model), until T015 passes
@@ -91,7 +91,7 @@ numbers.
 
 ### Tests for User Story 2
 
-- [ ] T021 [P] [US2] [YOU] Write failing tests in `tests/unit/test_cost.py` for `estimate_cost(usage, prices)` using data-model.md `Prices.input_per_mtok`, `Prices.output_per_mtok`, `Usage.input_tokens`, `Usage.output_tokens`: 120 in / 40 out at $1 and $5 per million gives exactly `Decimal("0.00032")`; zero prices give 0; either count None gives None; 0 tokens give 0
+- [ ] T021 [P] [US2] [CLAUDE] Write failing tests in `tests/unit/test_cost.py` for `estimate_cost(usage, prices)` using data-model.md `Prices.input_per_mtok`, `Prices.output_per_mtok`, `Usage.input_tokens`, `Usage.output_tokens`: 120 in / 40 out at $1 and $5 per million gives exactly `Decimal("0.00032")`; zero prices give 0; either count None gives None; 0 tokens give 0
 - [ ] T022 [P] [US2] [CLAUDE] Add failing tests to `tests/unit/test_cli.py`: the line `[tokens in: 120 | out: 40 | cost: $0.000320]` follows the reply; unknown counts show `?` for the count and the cost
 
 ### Implementation for User Story 2
@@ -135,7 +135,7 @@ the old value.
 
 ### Tests for User Story 3
 
-- [ ] T031 [P] [US3] [YOU] Add failing tests to `tests/unit/test_session.py` for data-model.md `ChatSession.temperature`: starts as None; `set_temperature(0)` and `set_temperature(2)` are accepted; `-0.1`, `2.1` raise `ValueError` and keep the old value; the next `send` passes the set value to the provider
+- [ ] T031 [P] [US3] [CLAUDE] Add failing tests to `tests/unit/test_session.py` for data-model.md `ChatSession.temperature`: starts as None; `set_temperature(0)` and `set_temperature(2)` are accepted; `-0.1`, `2.1` raise `ValueError` and keep the old value; the next `send` passes the set value to the provider
 - [ ] T032 [P] [US3] [PAIR] Add failing tests to `tests/unit/test_commands.py`: `/temp` shows the current value or "default"; `/temp 0.7` confirms with "0.7"; `/temp abc` and `/temp 3` mention the range "0" and "2" and change nothing
 
 ### Implementation for User Story 3
@@ -209,7 +209,7 @@ with `*`.
 The four test tasks touch different files and can be written in any order or at the same time:
 
 ```text
-T012 tests/unit/test_session.py        [YOU]
+T012 tests/unit/test_session.py        [CLAUDE]
 T013 tests/unit/test_gemini_provider.py [PAIR]
 T014 tests/unit/test_commands.py       [PAIR]
 T015 tests/unit/test_cli.py            [CLAUDE]
@@ -236,9 +236,9 @@ call), then T014/T018, then T015/T019, then T020.
 
 | Owner | Tasks | Count |
 |---|---|---|
-| [YOU] | T004, T012, T016, T020, T021, T023, T025, T030, T031, T033, T035, T040, T043, T044 | 14 |
+| [YOU] | T004, T016, T020, T023, T025, T030, T033, T035, T040, T043, T044 | 11 |
 | [PAIR] | T002, T013, T014, T017, T018, T026, T028, T032, T034, T036, T037, T038, T039, T045 | 14 |
-| [CLAUDE] | T001, T003, T005-T011, T015, T019, T022, T024, T027, T029, T041, T042 | 17 |
+| [CLAUDE] | T001, T003, T005-T012, T015, T019, T021, T022, T024, T027, T029, T031, T041, T042 | 20 |
 
 ## Notes
 

@@ -6,7 +6,6 @@ import pytest
 
 from xophom.llm.types import Message, Reply, Usage
 
-
 # ---------- Message ----------
 
 
